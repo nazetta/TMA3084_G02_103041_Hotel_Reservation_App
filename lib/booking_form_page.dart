@@ -241,6 +241,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
               ),
               const SizedBox(height: 12),
               // Animation 2: AnimatedContainer highlights when policy is accepted
+              // Animation 2: AnimatedContainer highlights when policy is accepted
               AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
                 curve: Curves.easeInOut,
@@ -254,28 +255,34 @@ class _BookingFormPageState extends State<BookingFormPage> {
                     width: _accepted ? 1.5 : 1,
                   ),
                 ),
-                child: Column(
-                  children: [
-                    SwitchListTile(
-                      title: const Text('Include breakfast'),
-                      subtitle: const Text('Complimentary buffet each morning'),
-                      value: _breakfast,
-                      onChanged: (bool value) =>
-                          setState(() => _breakfast = value),
-                    ),
-                    CheckboxListTile(
-                      title: const Text('I accept the hotel policy'),
-                      value: _accepted,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      onChanged: (bool? value) {
-                        setState(() {
-                          _accepted = value ?? false;
-                          _policyError = null;
-                        });
-                      },
-                    ),
-                  ],
-                ),
+                child: Material(
+                  // <-- ADD THIS
+                  type: MaterialType.transparency, // <-- ADD THIS
+                  child: Column(
+                    children: [
+                      SwitchListTile(
+                        title: const Text('Include breakfast'),
+                        subtitle: const Text(
+                          'Complimentary buffet each morning',
+                        ),
+                        value: _breakfast,
+                        onChanged: (bool value) =>
+                            setState(() => _breakfast = value),
+                      ),
+                      CheckboxListTile(
+                        title: const Text('I accept the hotel policy'),
+                        value: _accepted,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        onChanged: (bool? value) {
+                          setState(() {
+                            _accepted = value ?? false;
+                            _policyError = null;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                ), // <-- ADD CLOSING PARENTHESIS
               ),
               if (_policyError != null)
                 Padding(
