@@ -1,11 +1,18 @@
+import 'hotel_map_page.dart';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
+import 'ai_assistant_page.dart';
 import 'room_list_page.dart';
 import 'room_type.dart';
 import 'validators.dart';
 
 class BookingFormPage extends StatefulWidget {
-  const BookingFormPage({super.key});
+  const BookingFormPage({super.key, this.auth});
+
+  final FirebaseAuth? auth;
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -29,6 +36,14 @@ class _BookingFormPageState extends State<BookingFormPage> {
     _nameController.dispose();
     _phoneController.dispose();
     super.dispose();
+  }
+
+  Future<void> _signOut() async {
+    final auth =
+        widget.auth ??
+        (Firebase.apps.isNotEmpty ? FirebaseAuth.instance : null);
+    if (auth == null) return;
+    await auth.signOut();
   }
 
   Future<void> _pickDate() async {
@@ -74,6 +89,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
           preferred: _room,
           guests: _guests.round(),
           checkIn: checkInText,
+          guestName: guest,
         ),
       ),
     );
@@ -85,7 +101,38 @@ class _BookingFormPageState extends State<BookingFormPage> {
     final errorStyle = TextStyle(color: colorScheme.error, fontSize: 12);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book a Room')),
+      appBar: AppBar(
+        title: const Text('Book a Room'),
+        actions: [
+          IconButton(
+            tooltip: 'Nearby Hotels Map',
+            icon: const Icon(Icons.map_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const HotelMapPage()),
+              );
+            },
+          ),
+          IconButton(
+            tooltip: 'Hotel AI Assistant',
+            icon: const Icon(Icons.auto_awesome),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const AiAssistantPage(),
+                ),
+              );
+            },
+          ),
+          IconButton(
+            tooltip: 'Sign out',
+            icon: const Icon(Icons.logout),
+            onPressed: _signOut,
+          ),
+        ],
+      ),
       body: Form(
         key: _formKey,
         autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -241,7 +288,6 @@ class _BookingFormPageState extends State<BookingFormPage> {
               ),
               const SizedBox(height: 12),
               // Animation 2: AnimatedContainer highlights when policy is accepted
-              // Animation 2: AnimatedContainer highlights when policy is accepted
               AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
                 curve: Curves.easeInOut,
@@ -256,8 +302,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   ),
                 ),
                 child: Material(
-                  // <-- ADD THIS
-                  type: MaterialType.transparency, // <-- ADD THIS
+                  type: MaterialType.transparency,
                   child: Column(
                     children: [
                       SwitchListTile(
@@ -282,7 +327,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
                       ),
                     ],
                   ),
-                ), // <-- ADD CLOSING PARENTHESIS
+                ),
               ),
               if (_policyError != null)
                 Padding(
